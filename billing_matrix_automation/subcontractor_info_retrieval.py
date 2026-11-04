@@ -260,6 +260,67 @@ def getBillingPeriods(company_id, project_id):
 #func 3 logic
 
 
+def getContractOnlyPercentComplete(company_id, project_id, requisition_id):
+
+    #percent complete of the ORIGINAL CONTRACT ONLY — change orders left out of
+    #both the completed amount and the contract amount.
+    #
+    #procore's own invoice percent_complete is completed-to-date / contract sum
+    #INCLUDING change orders, which skews it (a deductive CO drops it, an
+    #additive one inflates it). the invoice's line items say which lines are
+    #original contract (item_type "contract_detail_item") vs change order, so we
+    #add up just the contract lines ourselves.
+    #
+    #verified on Apex / Tatte app #3: contract lines total exactly the
+    #original_contract_sum ($263,500), contract + CO lines add up to procore's
+    #total completed, and the result is 58.63% vs procore's 56.91%.
+    #
+    #returns a string like "58.63%" (what pct() in billing_matrix_creator
+    #expects), or None if it can't be worked out — the cell is then left blank
+    #rather than showing procore's change-order-inclusive number.
+
+    data = load_tokens()
+
+    url = f"https://api.procore.com/rest/v1.0/requisitions/{requisition_id}/detail"
+    params = {"project_id": project_id}
+
+    response = requests.get(url, headers={
+        'Authorization': f'Bearer {data["access_token"]}',
+        "Accept": "application/json",
+        "Procore-Company-Id": str(company_id)
+    }, params=params)
+
+    print("Status:", response.status_code)
+    if(response.status_code == 401):
+        print("need to refresh access token. will try again")
+        data = refresh_and_store_tokens()
+        response = requests.get(url, headers={
+            'Authorization': f'Bearer {data["access_token"]}',
+            "Accept": "application/json",
+            "Procore-Company-Id": str(company_id)
+        }, params=params)
+        print("Status:", response.status_code)
+    if(response.status_code != 200):
+        print(f"could not load line items for requisition {requisition_id}; leaving percent complete blank")
+        return None
+
+    scheduled = 0.0
+    completed = 0.0
+    for item in response.json() or []:
+        if item.get('item_type') != 'contract_detail_item':
+            continue
+        try:
+            scheduled += float(item.get('scheduled_value') or 0)
+            completed += float(item.get('total_completed_and_stored_to_date') or 0)
+        except (TypeError, ValueError):
+            continue
+
+    if scheduled == 0:
+        return None
+
+    return f"{completed / scheduled * 100:.2f}%"
+
+
 def getInvoiceForPeriod(company_id, project_id, commitment_id, position, cleaned_sorted_billing_periods):
 
     #this function will take the company_id, project, id, billing period's position, and the list of cleaned and sorted billing periods from func 2
@@ -309,7 +370,7 @@ def getInvoiceForPeriod(company_id, project_id, commitment_id, position, cleaned
         summary = invoice.get('summary') or {}
         
         ans = {
-            'percent_complete': invoice.get('percent_complete'),
+            'percent_complete': getContractOnlyPercentComplete(company_id, project_id, invoice.get('id')),
             'current_payment_due': summary.get('current_payment_due'),
             'application_number': invoice.get('number'),
             'notes': '',
@@ -363,7 +424,7 @@ def getInvoiceForPeriod(company_id, project_id, commitment_id, position, cleaned
             summary = invoice.get('summary') or {}
             
             ans = {
-                'percent_complete': invoice.get('percent_complete'),
+                'percent_complete': getContractOnlyPercentComplete(company_id, project_id, invoice.get('id')),
                 'current_payment_due': None,
                 'application_number': invoice.get('number'),
                 'notes': '',
