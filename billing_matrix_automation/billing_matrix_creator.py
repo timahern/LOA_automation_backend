@@ -156,6 +156,21 @@ def build_billing_matrix_xlsx(data: dict, template_path: str):
     ws[total_cell] = f"=SUM(G{START_ROW}:G{last_row})"
     ws[total_cell].number_format = '$#,##0.00'
 
+    # -------------------------
+    # Skipped commitments (only written when there are any, so matrices with
+    # nothing skipped come out exactly as before)
+    # -------------------------
+    skipped = data.get("skipped") or []
+    if skipped:
+        note_row = totals_row + 2
+        ws[f"A{note_row}"] = "NOT INCLUDED — these commitments were skipped because their data couldn't be read from Procore:"
+        ws[f"A{note_row}"].font = Font(bold=True, color="C00000")
+        for j, s in enumerate(skipped, start=1):
+            ws[f"A{note_row + j}"] = (
+                f"{s.get('commitment_number') or '(no number)'} — "
+                f"{s.get('subcontractor') or '(unknown sub)'}: {s.get('reason')}"
+            )
+
 
     buffer = BytesIO()
     wb.save(buffer)

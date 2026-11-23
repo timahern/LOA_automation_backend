@@ -3,12 +3,22 @@ import requests
 import re
 import os
 import json
+import logging
 import sqlite3
 from datetime import date, datetime, timedelta
 from auth.getTokens import refresh_and_store_tokens
 from auth.tokenStore import load_tokens
 #from billing_matrix_automation.billing_matrix_creator import build_billing_matrix_xlsx
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+
+class BillingDataError(Exception):
+    #raised when procore is missing data the whole matrix depends on (the
+    #billing period, the commitment list, the project). the route turns this
+    #into a readable error for the user instead of a 500.
+    pass
 
 
 #NEED FUNCTIONS FOR THE FOLLOWING:
@@ -112,10 +122,14 @@ def getSubName(company_id, project_id, vendor_id):
     return vendor_info.get('name')
 
 
-def getWorkOrderContracts(company_id, project_id):
+def getWorkOrderContracts(company_id, project_id, skipped=None):
 
     #func #1,  gets all work order contracts for a job. Returns a list of the
     #commitmentID, commitment status, commitment number, trade, cost code, and subcontractor name
+    #
+    #a commitment whose details can't be read (missing vendor, bad cost code,
+    #etc.) is left out instead of failing the whole list. if a `skipped` list is
+    #passed in, a {commitment_number, subcontractor, reason} entry is added to it.
 
     data = load_tokens()
 
@@ -156,31 +170,41 @@ def getWorkOrderContracts(company_id, project_id):
     with open(json_path, "r") as f:
         COST_CODES = json.load(f)
 
-    for sub in data:
-        #print(sub)
-        vendor = sub.get('vendor')
-        vendor_id = vendor.get('id')
-        vendor_name = getSubName(company_id, project_id, vendor_id)
-        cost_code = getCommitmentCostCode(company_id, project_id, sub.get('id'))
+    for sub in data or []:
+        try:
+            #print(sub)
+            vendor = sub.get('vendor')
+            vendor_id = vendor.get('id')
+            vendor_name = getSubName(company_id, project_id, vendor_id)
+            cost_code = getCommitmentCostCode(company_id, project_id, sub.get('id'))
 
-        sub_data = {
-            'commitment_status': sub.get('status'), 
-            'commitment_number': sub.get('number'), 
-            'commitment_id': sub.get('id'),
-            'subcontractor_name': vendor_name,
-            'vendor_id': vendor_id,
-            'cost_code': None,
-            'trade': None,
-        }
+            sub_data = {
+                'commitment_status': sub.get('status'),
+                'commitment_number': sub.get('number'),
+                'commitment_id': sub.get('id'),
+                'subcontractor_name': vendor_name,
+                'vendor_id': vendor_id,
+                'cost_code': None,
+                'trade': None,
+            }
 
-        if cost_code:
-            sub_data['cost_code'] = cost_code
-            
-            sub_data['trade'] = COST_CODES.get(cost_code)
-            
+            if cost_code:
+                sub_data['cost_code'] = cost_code
+
+                sub_data['trade'] = COST_CODES.get(cost_code)
 
 
-        ans.append(sub_data)
+
+            ans.append(sub_data)
+        except Exception as e:
+            logger.exception("skipping commitment %s (id %s) on project %s: could not read its details",
+                             sub.get('number'), sub.get('id'), project_id)
+            if skipped is not None:
+                skipped.append({
+                    'commitment_number': sub.get('number'),
+                    'subcontractor': (sub.get('vendor') or {}).get('name'),
+                    'reason': f"could not read commitment details from Procore ({type(e).__name__}: {e})",
+                })
 
     return ans
 
@@ -253,6 +277,22 @@ def getBillingPeriods(company_id, project_id):
         cleaned_sorted_billing_periods.append(cleaned)
 
     return cleaned_sorted_billing_periods
+
+
+def findPeriodIndex(cleaned_sorted_billing_periods, position):
+
+    #returns the list index of the billing period with this procore `position`,
+    #or None if there isn't one.
+    #
+    #positions are NOT list indexes: when a billing period is deleted in procore
+    #the others keep their positions, so the numbers can have gaps (1 Stone
+    #Place goes 1,2,3,4,7,8,10,...,21 — 16 periods, highest position 21).
+    #on a project with no gaps this gives position-1, same as before.
+
+    for i, period in enumerate(cleaned_sorted_billing_periods or []):
+        if period.get('position') == position:
+            return i
+    return None
 
 
 
@@ -333,7 +373,9 @@ def getInvoiceForPeriod(company_id, project_id, commitment_id, position, cleaned
 
     url = f"https://api.procore.com/rest/v1.1/requisitions?project_id={project_id}"
 
-    period_location = position-1
+    period_location = findPeriodIndex(cleaned_sorted_billing_periods, position)
+    if period_location is None:
+        raise BillingDataError(f"Billing period position {position} not found in Procore for this project.")
     period_id = cleaned_sorted_billing_periods[period_location].get('period_id')
 
     params = {
@@ -551,70 +593,114 @@ def buildCompleteRowDataForEachCommitment(company_id, project_id, position):
 
     data = load_tokens()
 
+    #commitments that can't be put in the matrix. each is
+    #{commitment_number, subcontractor, reason}; they get listed under the
+    #table in the spreadsheet so nothing goes missing silently.
+    skipped = []
+
     #each commitment will contain the Status, Commitment number, Sub Name, Cost code, Trade
-    all_commitments = getWorkOrderContracts(company_id, project_id)
+    all_commitments = getWorkOrderContracts(company_id, project_id, skipped=skipped)
+    if all_commitments is None:
+        raise BillingDataError("Could not load this project's commitments from Procore.")
 
     cleaned_sorted_billing_periods = getBillingPeriods(company_id, project_id)
+    if cleaned_sorted_billing_periods is None:
+        raise BillingDataError("Could not load this project's billing periods from Procore.")
 
-    billing_period = cleaned_sorted_billing_periods[position-1] or {}
+    #look the period up by its procore position — NOT position-1 as a list
+    #index, which breaks once a period has been deleted (see findPeriodIndex)
+    period_index = findPeriodIndex(cleaned_sorted_billing_periods, position)
+    if period_index is None:
+        raise BillingDataError(
+            f"The selected billing period (position {position}) doesn't exist in Procore for this project. "
+            "It may have been deleted — reload the billing periods and pick again."
+        )
+
+    billing_period = cleaned_sorted_billing_periods[period_index] or {}
     month = billing_period.get('month')
     year = billing_period.get('year')
 
 
     proj_data = getProjectData(company_id, project_id)
+    if proj_data is None:
+        raise BillingDataError("Could not load this project's details (name / number) from Procore.")
 
     rows_data = []
 
     for comm in all_commitments:
+        try:
 
-        commitment_id = comm.get('commitment_id')
-        vendor_id = comm.get('vendor_id')
+            commitment_id = comm.get('commitment_id')
+            vendor_id = comm.get('vendor_id')
 
-        #contains the percent_complete, current_payment_due, application_number, notes
-        req_info = getInvoiceForPeriod(company_id, project_id, commitment_id, position, cleaned_sorted_billing_periods)
-        notes = req_info.get('notes')
+            #contains the percent_complete, current_payment_due, application_number, notes
+            req_info = getInvoiceForPeriod(company_id, project_id, commitment_id, position, cleaned_sorted_billing_periods)
+            if req_info is None:
+                raise BillingDataError("Procore didn't return this commitment's invoices")
+            notes = req_info.get('notes')
 
 
-        sub_name = comm.get('subcontractor_name')
-        #contains gl_insurance, auto_insurance, umbrella_insurance, workers_comp_insurance EXPIRATION DATES and the last time the 
-        insurance_info = getVendorInsurance(proj_data.get("project_number"), sub_name)
-        last_updated = insurance_info.get("last_updated")
+            sub_name = comm.get('subcontractor_name')
+            #contains gl_insurance, auto_insurance, umbrella_insurance, workers_comp_insurance EXPIRATION DATES and the last time the 
+            insurance_info = getVendorInsurance(proj_data.get("project_number"), sub_name)
+            last_updated = insurance_info.get("last_updated")
 
-        #if the last time the insurance info was updated was over a month ago. it adds a note to review this info.
-        if last_updated != "Insurance Info Not Available":
-            last_updated_date = datetime.strptime(last_updated, "%Y-%m-%d").date()
-            if last_updated_date < date.today() - timedelta(days=30):
-                notes = f"{notes} Review Insurance, info may be outdated"
+            #if the last time the insurance info was updated was over a month ago. it adds a note to review this info.
+            if last_updated != "Insurance Info Not Available":
+                last_updated_date = datetime.strptime(last_updated, "%Y-%m-%d").date()
+                if last_updated_date < date.today() - timedelta(days=30):
+                    notes = f"{notes} Review Insurance, info may be outdated"
 
         
 
-        row_data = {
-            "loa_status": comm.get('commitment_status'),
-            "comm_no.": comm.get('commitment_number'),
-            "subcontractor": sub_name,
-            "trade": comm.get('trade'),
-            "cost_code": comm.get('cost_code'),
+            row_data = {
+                "loa_status": comm.get('commitment_status'),
+                "comm_no.": comm.get('commitment_number'),
+                "subcontractor": sub_name,
+                "trade": comm.get('trade'),
+                "cost_code": comm.get('cost_code'),
             
 
-            "sub_req_number": req_info.get('application_number'),
-            "req_amount": req_info.get('current_payment_due'),
-            "percent_complete": req_info.get('percent_complete'),
-            "notes": notes,
+                "sub_req_number": req_info.get('application_number'),
+                "req_amount": req_info.get('current_payment_due'),
+                "percent_complete": req_info.get('percent_complete'),
+                "notes": notes,
 
-            "gl_insurance": insurance_info.get('gl_insurance'),
-            "auto_insurance": insurance_info.get('auto_insurance'),
-            "umbrella_insurance": insurance_info.get('umbrella_insurance'),
-            "workers_comp_insurance": insurance_info.get('workers_comp_insurance'),
-        }
+                "gl_insurance": insurance_info.get('gl_insurance'),
+                "auto_insurance": insurance_info.get('auto_insurance'),
+                "umbrella_insurance": insurance_info.get('umbrella_insurance'),
+                "workers_comp_insurance": insurance_info.get('workers_comp_insurance'),
+            }
 
-        rows_data.append(row_data)
+            rows_data.append(row_data)
+        except Exception as e:
+            #one bad commitment shouldn't sink the whole matrix: leave it out,
+            #log the full traceback, and list it under the table
+            logger.exception("billing matrix: skipping commitment %s (id %s) on project %s, position %s",
+                             comm.get('commitment_number'), comm.get('commitment_id'), project_id, position)
+            skipped.append({
+                'commitment_number': comm.get('commitment_number'),
+                'subcontractor': comm.get('subcontractor_name'),
+                'reason': str(e) if isinstance(e, BillingDataError) else f"{type(e).__name__}: {e}",
+            })
 
-    proj_data = getProjectData(company_id, project_id)
+    #every commitment failed — that's procore not answering, not one bad
+    #record. an empty spreadsheet would look like "no subs", so say so instead.
+    if skipped and not rows_data:
+        raise BillingDataError(
+            f"Procore didn't return usable data for any of this project's {len(skipped)} commitment(s) "
+            f"(first problem: {skipped[0]['reason']}). Try again in a few minutes."
+        )
 
     proj_data["rows_data"] = rows_data
     proj_data["month"] = month
     proj_data["year"] = year
     proj_data["position"] = position
+    proj_data["skipped"] = skipped
+
+    if skipped:
+        logger.warning("billing matrix for project %s, position %s skipped %d commitment(s): %s",
+                       project_id, position, len(skipped), skipped)
 
     print(proj_data)
     return proj_data

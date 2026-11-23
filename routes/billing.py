@@ -1,9 +1,13 @@
-from flask import Blueprint, request, send_file, jsonify
+from flask import Blueprint, request, send_file, jsonify, current_app
 from flask_cors import cross_origin
 import os
 
 from billing_matrix_automation.billing_matrix_creator import build_billing_matrix_xlsx
-from billing_matrix_automation.subcontractor_info_retrieval import buildCompleteRowDataForEachCommitment, getBillingPeriods
+from billing_matrix_automation.subcontractor_info_retrieval import (
+    buildCompleteRowDataForEachCommitment,
+    getBillingPeriods,
+    BillingDataError,
+)
 
 billing_bp = Blueprint("billing", __name__)
 
@@ -11,6 +15,7 @@ billing_bp = Blueprint("billing", __name__)
 @billing_bp.post("/billing/periods")
 @cross_origin(origin=os.getenv("FRONTEND_URL"), supports_credentials=True)
 def billing_periods():
+    company_id = project_id = None  #so the except block can always log them
     try:
         payload = request.get_json(silent=True) or {}
         company_id = payload.get("company_id")
@@ -35,12 +40,15 @@ def billing_periods():
     except PermissionError as e:
         return jsonify({"error": str(e)}), 401
     except Exception as e:
+        current_app.logger.exception("loading billing periods failed (company %s, project %s)",
+                                     company_id, project_id)
         return jsonify({"error": str(e)}), 500
 
 
 @billing_bp.post("/billing/generate")
 @cross_origin(origin=os.getenv("FRONTEND_URL"), supports_credentials=True)
 def generate_billing_matrix():
+    company_id = project_id = position = None  #so the except blocks can always log them
     try:
         payload = request.get_json(silent=True) or {}
         company_id = payload.get("company_id")
@@ -49,6 +57,11 @@ def generate_billing_matrix():
 
         if not company_id or not project_id:
             return jsonify({"error": "Missing company_id or project_id"}), 400
+
+        try:
+            position = int(position)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Missing or invalid billing period position"}), 400
 
         data = buildCompleteRowDataForEachCommitment(company_id, project_id, position)
         buffer = build_billing_matrix_xlsx(data, "template_billing_matrix.xlsx")
@@ -60,7 +73,16 @@ def generate_billing_matrix():
             download_name="billing_matrix.xlsx"
         )
 
+    except BillingDataError as e:
+        #procore is missing data the matrix needs (e.g. the billing period was
+        #deleted). the user can act on this, so it's a 422 with a plain message.
+        current_app.logger.warning("billing matrix: %s (company %s, project %s, position %s)",
+                                   e, company_id, project_id, position)
+        return jsonify({"error": str(e)}), 422
     except PermissionError as e:
         return jsonify({"error": str(e)}), 401
     except Exception as e:
+        #full traceback in the server log so the failing line shows up
+        current_app.logger.exception("billing matrix generation failed (company %s, project %s, position %s)",
+                                     company_id, project_id, position)
         return jsonify({"error": str(e)}), 500
