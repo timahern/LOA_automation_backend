@@ -72,6 +72,16 @@ def get_projects(company_id, tokens=None):
     return sorted(projects, key=lambda p: (not p["active"], _reverse_str(p["number"]), p["name"] or ""))
 
 
+def get_project(company_id, project_id, tokens=None):
+    #{id, name, number} for one project (the package's folder is named after the number)
+    response = procoreGet(f"{API}/projects/{project_id}", company_id, params={"company_id": company_id},
+                          tokens=tokens)
+    if response.status_code != 200:
+        raise CloseoutFetchError(f"Procore returned HTTP {response.status_code} reading project {project_id}.")
+    body = response.json() or {}
+    return {"id": body.get("id"), "name": body.get("name"), "number": body.get("project_number") or ""}
+
+
 def _reverse_str(s):
     #sort key that puts larger strings first without reversing the whole tuple
     return tuple(-ord(c) for c in s)

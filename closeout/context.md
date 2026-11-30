@@ -148,6 +148,48 @@ letting one file cover several documents later. Not built yet on purpose.
   other options kept, conflict -> 409, un-tag without opt-in = no change,
   restored. Log: spike_output/878603_write/e2e_remove.json.
 
+## Download close-out package (built 2026-11-30, local only)
+Read-only toward Procore. `closeout/package.py` (pure plan/index/summary +
+`build_package`) and `closeout/download_jobs.py` (background jobs).
+- **Why a job:** EC2 runs `gunicorn --workers 1 --timeout 2000` (sync) behind
+  nginx `proxy_read_timeout 720` on the HTTPS block. A long request would freeze
+  the whole app and could time out, so: `POST /closeout/download` -> 202
+  {job_id}; `GET /closeout/download/<job>` polls {state, done, failed, total};
+  `GET /closeout/download/<job>/zip` streams the zip and deletes its folder in
+  the generator's `finally` (send_file + call_on_close does NOT fire: passthrough).
+  The /zip path is exempt from x-api-key (plain link) — the 128-bit job id is the
+  capability. Max 2 concurrent builds (429). Jobs are in memory only.
+- `POST /closeout/download/summary` = `package.summarize(status)`: totals
+  {files, labeled, guessed, unclassified, missing} + per-sub breakdown.
+- Temp: system temp dir, `closeout_zip_*`. `sweep_stale()` deletes those older
+  than 1h (not running jobs) at blueprint import (startup) and on every new job.
+  A failed job deletes its folder immediately.
+- **Layouts** (`package.LAYOUTS`; every entry: `zip_paths` list + `paths_by_doc`).
+  Name order for every layout: saved label -> confident guess -> original filename.
+  - `by_doc_type` = **DEFAULT** (`package.DEFAULT_LAYOUT`). One folder per doc
+    type; folder + file-name words live in `config.PACKAGE_DOC_TYPES` (a missing
+    label falls back to itself). Files: `<Sub> <words>` ("Mikoma DGC Lien
+    Waiver.pdf"); sub = title before " - "; trade added ONLY when that sub has
+    several items ("Jersey Tile (Ceramic Tile) Warranty.pdf"; no trade -> item
+    number). A combined file is downloaded once and written into EACH of its
+    types' folders, named for that folder. Unclassified: `_Unsorted/<Sub> -
+    <original>`; labeled "none of these": `_Other/` (same naming).
+  - `by_sub` (kept, API-only via `"layout": "by_sub"`, not in the UI):
+    `<item title>/<Sub - Doc type>.pdf`, combined labels "Warranty + DGC FLW"
+    (`SHORT_DOC_NAMES`), unclassified in `<item title>/_Unsorted/`.
+  - Clashes " (2)" case-insensitively per folder; `sanitize()` for Windows.
+- Each file: re-read the item for a fresh signed URL right before downloading
+  (one GET per file), one retry with a new link on a storage error. A failed
+  file is skipped, logged, listed in the index as "couldn't download"; only a
+  PermissionError (signed out) stops the job. ZIP_STORED, 4 parallel downloads,
+  parts streamed to disk then written into the zip under a lock.
+- `Closeout Index.csv` (UTF-8 BOM, formula-safe cells): one row per item per
+  required doc, plus rows for unclassified files, failed downloads, and files
+  that cover no required doc. Extra column "Original file name".
+- Real runs 2026-11-30, Wythe 3112630: 14 files, 0 failed, 20 MB (by_sub 14 s;
+  by_doc_type 4 s, all 14 files labeled by then).
+- Tests: `python -m unittest closeout.test_package -v` (70).
+
 ## Next (not started)
 Per-document file matching beyond labels; reading responses once some project
 actually uses them.

@@ -85,6 +85,9 @@ def check_api_key():
         #(/content is NOT exempt: the page fetch()es it with the key)
         or (request.method == "GET" and request.path.startswith("/closeout/file/")
             and not request.path.endswith("/content"))
+        #the finished close-out zip is a plain download link; the random job id is the key
+        or (request.method == "GET" and request.path.startswith("/closeout/download/")
+            and request.path.endswith("/zip"))
     ):
         return
 

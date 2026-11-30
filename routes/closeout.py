@@ -11,8 +11,15 @@ from closeout.procore_fetch import (CloseoutFetchError, get_projects, get_file_u
                                     find_file, get_doc_type_labels, get_received_option_ids,
                                     get_current_user_name)
 from closeout.procore_write import update_received, plan_received_update
+from closeout import package
+from closeout import download_jobs
+from sub_chaser import worker_tokens
+from auth.tokenStore import save_tokens
 
 closeout_bp = Blueprint("closeout", __name__)
+
+#on startup: clear close-out zip folders a crash may have left in the system temp dir
+download_jobs.sweep_stale()
 
 #mock mode serves the sanitized fixture, for styling the page without Procore.
 #OFF unless the server's environment says CLOSEOUT_MOCK_ENABLED=1 — a server
@@ -339,3 +346,112 @@ def closeout_label():
     except Exception as e:
         current_app.logger.exception("close-out label failed (project %s, item %s, file %s)", project_id, item_id, file_id)
         return jsonify({"error": str(e)}), 500
+
+
+#DOWNLOAD CLOSE-OUT PACKAGE — read-only toward Procore.
+#  POST /closeout/download/summary {project_id}  counts only, no downloads
+#  POST /closeout/download {project_id}          starts a background job -> 202 {job_id}
+#  GET  /closeout/download/<job_id>              progress (the page polls ~1s)
+#  GET  /closeout/download/<job_id>/zip          the finished zip; deleted once sent
+#A job, not one long request: the server runs a single sync worker behind a
+#720s proxy timeout (see closeout/download_jobs.py).
+
+@closeout_bp.post("/closeout/download/summary")
+@cross_origin(origin=os.getenv("FRONTEND_URL"), supports_credentials=True)
+def closeout_download_summary():
+    payload = request.get_json(silent=True) or {}
+    project_id = payload.get("project_id")
+    try:
+        if payload.get("mock"):
+            if not _mock_enabled():
+                return jsonify({"error": "Mock mode is turned off on this server."}), 400
+            return jsonify(package.summarize(get_mock_status())), 200
+        if not project_id:
+            return jsonify({"error": "Missing project_id"}), 400
+        status = get_closeout_status(project_id, company_id=payload.get("company_id"))
+        return jsonify(package.summarize(status)), 200
+    except PermissionError as e:
+        return jsonify({"error": str(e)}), 401
+    except CloseoutFetchError as e:
+        current_app.logger.warning("close-out download summary: %s (project %s)", e, project_id)
+        return jsonify({"error": str(e)}), 502
+    except Exception as e:
+        current_app.logger.exception("close-out download summary failed (project %s)", project_id)
+        return jsonify({"error": str(e)}), 500
+
+
+@closeout_bp.post("/closeout/download")
+@cross_origin(origin=os.getenv("FRONTEND_URL"), supports_credentials=True)
+def closeout_download_start():
+    payload = request.get_json(silent=True) or {}
+    project_id = payload.get("project_id")
+    company_id = str(payload.get("company_id") or config.DEFAULT_COMPANY_ID)
+    layout = payload.get("layout") or package.DEFAULT_LAYOUT
+    if payload.get("mock"):
+        return jsonify({"error": "The sample data has no real files to download."}), 400
+    try:
+        project_id = int(project_id)
+    except (TypeError, ValueError):
+        return jsonify({"error": "project_id is required"}), 400
+    if layout not in package.LAYOUTS:
+        return jsonify({"error": f"Unknown layout: {layout}"}), 400
+    try:
+        #capture the user's tokens while we're still in the request
+        tokens = worker_tokens.fromSession()
+        job_id = download_jobs.start_job(company_id, project_id, tokens, layout=layout)
+        return jsonify({"job_id": job_id}), 202
+    except PermissionError as e:
+        return jsonify({"error": str(e)}), 401
+    except download_jobs.TooManyJobs as e:
+        return jsonify({"error": str(e)}), 429
+    except Exception as e:
+        current_app.logger.exception("close-out download start failed (project %s)", project_id)
+        return jsonify({"error": str(e)}), 500
+
+
+@closeout_bp.get("/closeout/download/<job_id>")
+@cross_origin(origin=os.getenv("FRONTEND_URL"), supports_credentials=True)
+def closeout_download_poll(job_id):
+    status = download_jobs.job_status(job_id)
+    if status is None:
+        return jsonify({"error": "That download has expired. Start it again."}), 404
+    #a worker may have refreshed the user's Procore tokens: write them back now
+    tokens = download_jobs.job_tokens(job_id)
+    if tokens is not None and getattr(tokens, "refreshed", False):
+        save_tokens(tokens.snapshot())
+        tokens.refreshed = False
+    return jsonify(status), 200
+
+
+@closeout_bp.get("/closeout/download/<job_id>/zip")
+def closeout_download_zip(job_id):
+    #a plain link (the browser saves it straight to disk, no blob in memory),
+    #so it's exempt from the x-api-key check in server.py: the random job id
+    #is the capability
+    found = download_jobs.job_zip(job_id)
+    if not found:
+        return _plain("That download has expired or isn't ready. Start it again from the Close-Out Tracker.", 404)
+    path, filename = found
+
+    #a generator, not send_file: send_file's passthrough skips call_on_close,
+    #so the folder would never be deleted. `finally` runs when the last chunk
+    #is sent AND when the client aborts (the server closes the generator).
+    def body():
+        try:
+            with open(path, "rb") as fh:
+                while True:
+                    chunk = fh.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    yield chunk
+        finally:
+            download_jobs.finish(job_id)
+
+    ascii_name = filename.encode("ascii", "ignore").decode() or "closeout.zip"
+    headers = {
+        "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}",
+        "Content-Length": str(os.path.getsize(path)),
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    }
+    return Response(body(), status=200, mimetype="application/zip", headers=headers)

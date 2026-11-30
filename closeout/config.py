@@ -56,3 +56,19 @@ FALLBACK_REQUIRED_LABELS = [
 ]
 #the Received field has no "Attic Stock" option (true in Procore as of 2026-11-24)
 FALLBACK_RECEIVED_LABELS = [l for l in FALLBACK_REQUIRED_LABELS if l != "Attic Stock"]
+
+
+#Download package, "by doc type" layout: Procore doc type label ->
+#  folder: the folder in the zip
+#  file:   the doc-type words in each file name, "[Sub] [file]" -> "Mikoma DGC Lien Waiver.pdf"
+#A label missing here (a new Procore option) falls back to the label itself for both.
+PACKAGE_DOC_TYPES = {
+    "DGC Final Lien Waiver":                 {"folder": "Lien Waivers - DGC",           "file": "DGC Lien Waiver"},
+    "Client Final Lien Waiver":              {"folder": "Lien Waivers - Client",        "file": "Client Lien Waiver"},
+    "Warranty":                              {"folder": "Warranties",                   "file": "Warranty"},
+    "As Built Drawings":                     {"folder": "As-Builts",                    "file": "As-Built"},
+    "Building Department Signoff":           {"folder": "Building Department Signoffs", "file": "Building Department Signoff"},
+    "O&M Manuals":                           {"folder": "O&M Manuals",                  "file": "O&M Manual"},
+    "Third Party Certificate of Compliance": {"folder": "Third Party Certificates",     "file": "Third Party Certificate"},
+    "Proof of OCIP Closeout":                {"folder": "OCIP Closeout",                "file": "OCIP Closeout"},
+}
