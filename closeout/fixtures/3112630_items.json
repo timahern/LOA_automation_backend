@@ -1,0 +1,1129 @@
+{
+  "_about": "Sanitized Close Out Documentation items for Joe&The Juice-Buildout-Wythe (project 3112630), from GET /rest/v1.0/projects/3112630/generic_tools/305682/generic_tool_items on 2026-11-24, plus the LOV entries for fields 294896/295620. URLs, sig params, logins/emails and descriptions removed.",
+  "doc_types": {
+    "required": [
+      "Warranty",
+      "Third Party Certificate of Compliance",
+      "O&M Manuals",
+      "DGC Final Lien Waiver",
+      "Client Final Lien Waiver",
+      "Building Department Signoff",
+      "As Built Drawings",
+      "Attic Stock",
+      "Proof of OCIP Closeout"
+    ],
+    "received": [
+      "Warranty",
+      "Third Party Certificate of Compliance",
+      "O&M Manuals",
+      "DGC Final Lien Waiver",
+      "Client Final Lien Waiver",
+      "Building Department Signoff",
+      "As Built Drawings",
+      "Proof of OCIP Closeout"
+    ],
+    "source": "procore"
+  },
+  "items": [
+    {
+      "id": 6795895,
+      "assignees": [
+        {
+          "id": 12373998,
+          "company": {
+            "id": 15230069,
+            "name": "JERSEY TILE, LLC."
+          },
+          "first_name": "Breanna",
+          "last_name": "Renshaw",
+          "locale": "",
+          "name": "Breanna Renshaw"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-08-26T19:25:01Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T17:43:47Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5650551448,
+              "label": "Report_016555.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 256225,
+              "label": "Warranty"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-07-14",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T17:43:47Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-1",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "Jersey Tile - Polished Concrete",
+      "trade": null,
+      "trades": [
+        {
+          "id": 792418,
+          "active": true,
+          "name": "Polished Concrete",
+          "updated_at": "2022-10-05T17:38:12Z"
+        }
+      ],
+      "unformatted_position": "1",
+      "uom": null,
+      "updated_at": "2025-08-26T19:25:01Z"
+    },
+    {
+      "id": 6795903,
+      "assignees": [
+        {
+          "id": 12373998,
+          "company": {
+            "id": 15230069,
+            "name": "JERSEY TILE, LLC."
+          },
+          "first_name": "Breanna",
+          "last_name": "Renshaw",
+          "locale": "",
+          "name": "Breanna Renshaw"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-08-26T19:24:30Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T17:46:02Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5650549128,
+              "label": "Report_016555.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 256225,
+              "label": "Warranty"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-07-14",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T17:46:02Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-2",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "Jersey Tile - Epoxy Floor",
+      "trade": null,
+      "trades": [
+        {
+          "id": 786381,
+          "active": true,
+          "name": "Epoxy Floor",
+          "updated_at": "2022-09-09T15:33:39Z"
+        }
+      ],
+      "unformatted_position": "2",
+      "uom": null,
+      "updated_at": "2025-08-26T19:24:30Z"
+    },
+    {
+      "id": 6795905,
+      "assignees": [
+        {
+          "id": 12373998,
+          "company": {
+            "id": 15230069,
+            "name": "JERSEY TILE, LLC."
+          },
+          "first_name": "Breanna",
+          "last_name": "Renshaw",
+          "locale": "",
+          "name": "Breanna Renshaw"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-08-26T19:23:22Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T17:46:58Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5650544129,
+              "label": "Report_016555.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256229,
+              "label": "Client Final Lien Waiver"
+            },
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-07-14",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T17:46:59Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-3",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "Jersey Tile - Ceramic Tile",
+      "trade": null,
+      "trades": [
+        {
+          "id": 786376,
+          "active": true,
+          "name": "Ceramic Tile",
+          "updated_at": "2022-09-09T15:29:55Z"
+        }
+      ],
+      "unformatted_position": "3",
+      "uom": null,
+      "updated_at": "2025-08-26T19:23:22Z"
+    },
+    {
+      "id": 6795911,
+      "assignees": [
+        {
+          "id": 9915609,
+          "company": {
+            "id": 28348402,
+            "name": "GREAT CLEANING SERVICE INC."
+          },
+          "first_name": "Fernando",
+          "last_name": "Sotelo",
+          "locale": null,
+          "name": "Fernando Sotelo"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-07-17T15:38:05Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T17:48:40Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5563741439,
+              "label": "25-020-G - Cleaning - FLW.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-07-14",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T17:48:41Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-4",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "Great Cleaning Contractors",
+      "trade": null,
+      "trades": [
+        {
+          "id": 887079,
+          "active": true,
+          "name": "Cleaning",
+          "updated_at": "2023-10-10T14:59:40Z"
+        }
+      ],
+      "unformatted_position": "4",
+      "uom": null,
+      "updated_at": "2025-07-17T15:38:05Z"
+    },
+    {
+      "id": 6795918,
+      "assignees": [
+        {
+          "id": 6285327,
+          "company": {
+            "id": 31429392,
+            "name": "NEW YORK PAINTERS CONTRACTING"
+          },
+          "first_name": "Elias",
+          "last_name": "Baltas",
+          "locale": null,
+          "name": "Elias Baltas"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-08-27T16:26:02Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T17:50:20Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5550732751,
+              "label": "New York Painters - Warranty Letter.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256225,
+              "label": "Warranty"
+            },
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-07-14",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T17:50:20Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-5",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "NY Painters",
+      "trade": null,
+      "trades": [
+        {
+          "id": 786389,
+          "active": true,
+          "name": "Painting",
+          "updated_at": "2022-09-09T15:43:11Z"
+        }
+      ],
+      "unformatted_position": "5",
+      "uom": null,
+      "updated_at": "2025-09-02T19:04:54Z"
+    },
+    {
+      "id": 6795984,
+      "assignees": [
+        {
+          "id": 6137297,
+          "company": {
+            "id": 15232882,
+            "name": "WC FINISHER CORP"
+          },
+          "first_name": "Marissa",
+          "last_name": "Rodriquez",
+          "locale": "",
+          "name": "Marissa Rodriquez"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-07-22T17:08:12Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T18:14:44Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5573436125,
+              "label": "WC Finisher - FLW.pdf"
+            },
+            {
+              "id": 5573436173,
+              "label": "Warranty Form Joe & The Juice .pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 256225,
+              "label": "Warranty"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-07-14",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T18:14:44Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-6",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "WC Finisher - Taping",
+      "trade": null,
+      "trades": [
+        {
+          "id": 786395,
+          "active": true,
+          "name": "Taping",
+          "updated_at": "2022-09-09T15:44:35Z"
+        }
+      ],
+      "unformatted_position": "6",
+      "uom": null,
+      "updated_at": "2025-07-22T17:08:12Z"
+    },
+    {
+      "id": 6796000,
+      "assignees": [
+        {
+          "id": 1405576,
+          "company": {
+            "id": 31518843,
+            "name": "MIKOMA ELECTRIC LLC"
+          },
+          "first_name": "Miroslaw",
+          "last_name": "Parys",
+          "locale": "",
+          "name": "Miroslaw Parys"
+        },
+        {
+          "id": 12172862,
+          "company": {
+            "id": 31518843,
+            "name": "MIKOMA ELECTRIC LLC"
+          },
+          "first_name": "Konrad",
+          "last_name": "Mech",
+          "locale": null,
+          "name": "Konrad Mech"
+        },
+        {
+          "id": 897936,
+          "company": {
+            "id": 31518843,
+            "name": "MIKOMA ELECTRIC LLC"
+          },
+          "first_name": "Milena",
+          "last_name": "Koszalka",
+          "locale": null,
+          "name": "Milena Koszalka"
+        },
+        {
+          "id": 7423170,
+          "company": {
+            "id": 31518843,
+            "name": "MIKOMA ELECTRIC LLC"
+          },
+          "first_name": "Ella",
+          "last_name": "Kufel",
+          "locale": null,
+          "name": "Ella Kufel"
+        },
+        {
+          "id": 5890588,
+          "company": {
+            "id": 31518843,
+            "name": "MIKOMA ELECTRIC LLC"
+          },
+          "first_name": "Dorota",
+          "last_name": "Mikoma",
+          "locale": null,
+          "name": "Dorota Mikoma"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-12-16T18:14:14Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T18:19:31Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255377,
+              "label": "As Built Drawings"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            },
+            {
+              "id": 255376,
+              "label": "Building Department Signoff"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5795498221,
+              "label": "Mikoma Electric LLC warranty letter 296 Wythe.pdf"
+            },
+            {
+              "id": 5795498450,
+              "label": "296 Wythe Ave_E set as build.pdf"
+            },
+            {
+              "id": 5884639567,
+              "label": "296 Wythe EL As built.pdf"
+            },
+            {
+              "id": 5884667648,
+              "label": "EL permit Complete closed 296 Wythe.pdf"
+            },
+            {
+              "id": 5884668479,
+              "label": "296 Wythe FLW.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256231,
+              "label": "As Built Drawings"
+            },
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 256230,
+              "label": "Building Department Signoff"
+            },
+            {
+              "id": 256225,
+              "label": "Warranty"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [
+        {
+          "id": 4970168,
+          "company": {
+            "id": 13780821,
+            "name": "DGC Capital Contracting Corp"
+          },
+          "first_name": "Susan",
+          "last_name": "Yoon",
+          "locale": "",
+          "name": "Susan Yoon"
+        }
+      ],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-11-17",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T18:19:31Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-7",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "Mikoma - Electric ",
+      "trade": null,
+      "trades": [
+        {
+          "id": 787686,
+          "active": true,
+          "name": "Electric",
+          "updated_at": "2022-09-15T15:47:06Z"
+        }
+      ],
+      "unformatted_position": "7",
+      "uom": null,
+      "updated_at": "2025-12-16T18:14:14Z"
+    },
+    {
+      "id": 6796005,
+      "assignees": [
+        {
+          "id": 5259406,
+          "company": {
+            "id": 22297316,
+            "name": "K-TECH MECHANICAL"
+          },
+          "first_name": "Kieran",
+          "last_name": "Sweeney",
+          "locale": null,
+          "name": "Kieran Sweeney"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2026-07-23T19:54:02Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T18:21:11Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255377,
+              "label": "As Built Drawings"
+            },
+            {
+              "id": 255376,
+              "label": "Building Department Signoff"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5532784344,
+              "label": "K-Tech - Sprrinkler - Warranty.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256225,
+              "label": "Warranty"
+            },
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-12-01",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T18:21:12Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-8",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "K-Tech Mechanical - Sprinkler",
+      "trade": null,
+      "trades": [
+        {
+          "id": 786382,
+          "active": true,
+          "name": "Fire Protection",
+          "updated_at": "2022-09-09T15:33:49Z"
+        }
+      ],
+      "unformatted_position": "8",
+      "uom": null,
+      "updated_at": "2026-07-23T19:54:02Z"
+    },
+    {
+      "id": 6796013,
+      "assignees": [
+        {
+          "id": 5259406,
+          "company": {
+            "id": 22297316,
+            "name": "K-TECH MECHANICAL"
+          },
+          "first_name": "Kieran",
+          "last_name": "Sweeney",
+          "locale": null,
+          "name": "Kieran Sweeney"
+        }
+      ],
+      "attachments": [],
+      "closed_at": "2025-07-02T20:33:39Z",
+      "cost_code": null,
+      "cost_impact": {
+        "status": null,
+        "value": null
+      },
+      "created_at": "2025-07-01T18:22:36Z",
+      "created_by": {
+        "id": 4970168,
+        "company": {
+          "id": 13780821,
+          "name": "DGC Capital Contracting Corp"
+        },
+        "locale": "",
+        "name": "Susan Yoon"
+      },
+      "custom_fields": {
+        "custom_field_294896": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 255452,
+              "label": "DGC Final Lien Waiver"
+            },
+            {
+              "id": 255374,
+              "label": "Warranty"
+            }
+          ]
+        },
+        "custom_field_294897": {
+          "data_type": "prostore_files",
+          "value": [
+            {
+              "id": 5532780064,
+              "label": "K-Tech - Plumbing - Warranty.pdf"
+            }
+          ]
+        },
+        "custom_field_295620": {
+          "data_type": "lov_entries",
+          "value": [
+            {
+              "id": 256225,
+              "label": "Warranty"
+            },
+            {
+              "id": 256228,
+              "label": "DGC Final Lien Waiver"
+            }
+          ]
+        }
+      },
+      "description": "",
+      "distribution_members": [],
+      "document_management_document_revision_ids": [],
+      "due_date": "2025-07-14",
+      "generic_tool": {
+        "id": 305682,
+        "abbreviation": "Close Out",
+        "domain_id": -305682,
+        "title": "Close Out Documentation"
+      },
+      "issued_at": "2025-07-01T18:22:36Z",
+      "location": null,
+      "origin_generic_tool_item_id": null,
+      "origin_rfi_id": null,
+      "position": "Close Out-9",
+      "private": false,
+      "quantity": null,
+      "received_from": null,
+      "schedule_impact": {
+        "status": null,
+        "value": null
+      },
+      "specification_section": null,
+      "status": "Closed",
+      "status_successful": true,
+      "status_type": "Closed",
+      "sub_job": null,
+      "task": null,
+      "tasks": [],
+      "title": "K-Tech - Plumbing",
+      "trade": null,
+      "trades": [
+        {
+          "id": 786337,
+          "active": true,
+          "name": "Plumbing",
+          "updated_at": "2022-09-09T13:27:11Z"
+        }
+      ],
+      "unformatted_position": "9",
+      "uom": null,
+      "updated_at": "2025-07-02T20:33:39Z"
+    }
+  ]
+}

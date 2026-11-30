@@ -31,6 +31,8 @@ exhibit_b_page1_debug.png
 # Flask cache
 instance/
 *.db
+*.db-*
+#  (no slash = any folder: covers closeout/labels.db + its -wal/-shm/-journal files)
 
 # Pip
 pip-log.txt
@@ -49,3 +51,6 @@ dist/
 rag/chroma_db/
 docs/
 sub_chaser/phase0_test_snippet.js
+
+# Close-out spike dumps (raw Procore project data)
+spike_output/

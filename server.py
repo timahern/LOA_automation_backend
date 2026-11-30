@@ -17,6 +17,7 @@ from routes.billing import billing_bp
 from routes.rag import rag_bp
 from routes.sub_chaser import sub_chaser_bp
 from routes.invoice_intake import invoice_intake_bp
+from routes.closeout import closeout_bp
 
 
 PROCORE_CLIENT_ID = os.getenv("PROCORE_CLIENT_ID")
@@ -60,6 +61,7 @@ app.register_blueprint(billing_bp)
 app.register_blueprint(rag_bp)
 app.register_blueprint(sub_chaser_bp)
 app.register_blueprint(invoice_intake_bp)
+app.register_blueprint(closeout_bp)
 
 
 @app.errorhandler(RateLimitExceeded)
@@ -78,6 +80,11 @@ def check_api_key():
         #the browser fetches this directly for drag-to-attach / download, where it
         #can't set an x-api-key header. the random job_id in the path is the key.
         or (request.path.startswith("/sub-chaser/jobs/") and request.path.endswith("/pdf"))
+        #close-out "view file" links open in a new tab (no header possible). the
+        #route only acts with the user's own Procore session tokens.
+        #(/content is NOT exempt: the page fetch()es it with the key)
+        or (request.method == "GET" and request.path.startswith("/closeout/file/")
+            and not request.path.endswith("/content"))
     ):
         return
 
